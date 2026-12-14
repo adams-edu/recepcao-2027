@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recepção de Alunos 2027</title>
+<style>:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;--color-fg:#1f1e1d;--color-fg-muted:#6b6a66;--color-bg:#ffffff;--color-panel:#ffffff;--color-border-line:#e3e1db;--color-bad:#b3261e;--cds-gap-sm:10px;--cds-gap-md:14px;--cds-gap-lg:20px;--cds-pad-md:14px;--cds-pad-lg:20px;--cds-radius:10px;--cds-font-size-heading:18px;--cds-font-size-caption:13px;--cds-font-weight-medium:600;--cds-surface-popover:#fff;--cds-border:#d8d5cc;--cds-shadow-popover:0 6px 24px rgba(0,0,0,.12);--cds-chart-status-critical:#c0503a;--cds-chart-muted:#b5b2a9}
+@media (prefers-color-scheme:dark){:root{--color-fg:#ecebe6;--color-fg-muted:#a8a59c;--color-bg:#1d1c1a;--color-panel:#262523;--color-border-line:#3a3936;--cds-surface-popover:#2b2a27;--cds-border:#44423e;--color-bad:#f2867a}}
+body{margin:0;background:color-mix(in srgb,var(--color-fg) 4%,var(--color-bg));}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+.dash-skeleton{opacity:.5}
+.dash-select{font:inherit;padding:8px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.rc-foot{color:var(--color-fg-muted);font-size:12px;margin-top:8px}
+</style>
+<script>
+window.d3 = {
+  formatLocale: () => ({ format: (f) => { const dec = f.includes('.1f') ? 1 : 0; return (v) => Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits: dec, maximumFractionDigits: dec}); } }),
+  max: (a, f) => a.length ? Math.max(...a.map(f || ((x) => x))) : undefined,
+  sum: (a, f) => a.reduce((t, x) => t + (+(f ? f(x) : x) || 0), 0),
+  rollups: (a, red, key) => { const m = new Map(); for (const x of a) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m].map(([k, v]) => [k, red(v)]); }
+};
+(() => {
+  const DATA = {pares: [{"origem": "ESCOLA MUNICIPAL 21 DE SETEMBRO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO PADRE LUIZ CASSIANO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 0, "op2": 0, "op3": 1, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL 21 DE SETEMBRO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 0, "op2": 0, "op3": 1, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL 21 DE SETEMBRO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MOYSES BARBOSA", "ef": 50, "em": 0, "eja": 0, "total": 50, "gre": 0, "fora": 1, "op1": 5, "op2": 33, "op3": 10, "op4": 1, "sem": 0}, {"origem": "ESCOLA MUNICIPAL ANA LEOPOLDINA DOS SANTOS", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR HUMBERTO SOARES", "ef": 89, "em": 0, "eja": 0, "total": 89, "gre": 0, "fora": 3, "op1": 52, "op2": 23, "op3": 7, "op4": 4, "sem": 0}, {"origem": "ESCOLA MUNICIPAL ARIANO SUASSUNA", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 94, "em": 0, "eja": 0, "total": 94, "gre": 0, "fora": 4, "op1": 88, "op2": 0, "op3": 2, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL ATANÁSIO GONZAGA DA CRUZ", "destino": "ESCOLA NUCLEO DE MORADORES - 9", "ef": 84, "em": 0, "eja": 0, "total": 84, "gre": 0, "fora": 0, "op1": 80, "op2": 4, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL BRUNA NEGREIRO LEITE", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO DOM AVELAR BRANDAO VILELA", "ef": 50, "em": 0, "eja": 0, "total": 50, "gre": 0, "fora": 0, "op1": 47, "op2": 1, "op3": 0, "op4": 2, "sem": 0}, {"origem": "ESCOLA MUNICIPAL BRUNA NEGREIRO LEITE", "destino": "ESCOLA NUCLEO DE MORADORES-7", "ef": 80, "em": 0, "eja": 0, "total": 80, "gre": 0, "fora": 0, "op1": 80, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL CAMILA BRANCO DE ALMEIDA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO NUCLEO DE MORADORES 11", "ef": 20, "em": 0, "eja": 0, "total": 20, "gre": 0, "fora": 0, "op1": 14, "op2": 4, "op3": 1, "op4": 1, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DANIEL BERG", "destino": "ESCOLA DOUTOR DIEGO REGO BARROS", "ef": 28, "em": 0, "eja": 0, "total": 28, "gre": 0, "fora": 0, "op1": 6, "op2": 22, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL LIVIA CLEA VIANA COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ANTONIO CASSIMIRO", "ef": 90, "em": 0, "eja": 0, "total": 90, "gre": 0, "fora": 27, "op1": 11, "op2": 17, "op3": 19, "op4": 16, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL MAE VITORIA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO ANTONIO PADILHA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL MAE VITORIA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL MAE VITORIA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL PAUL HARRIS", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 9, "em": 0, "eja": 0, "total": 9, "gre": 0, "fora": 0, "op1": 9, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL PAUL HARRIS", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR MANOEL XAVIER PAES BARRETO", "ef": 20, "em": 0, "eja": 0, "total": 20, "gre": 0, "fora": 0, "op1": 19, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCACAO EM TEMPO INTEGRAL PROFESSORA ALBERTINA GOMES DA CRUZ", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 30, "em": 0, "eja": 0, "total": 30, "gre": 0, "fora": 1, "op1": 16, "op2": 8, "op3": 3, "op4": 2, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCAÇÃO EM TEMPO INTEGRAL PROFESSORA YOLANDA MARIA ALMEIDA DA SILVA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO JESUINO ANTONIO DAVILA", "ef": 58, "em": 0, "eja": 0, "total": 58, "gre": 0, "fora": 3, "op1": 49, "op2": 6, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE EDUCAÇÃO EM TEMPO INTEGRAL PROFESSORA YOLANDA MARIA ALMEIDA DA SILVA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL JUAREZ CLEMENTE CANEJO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 1, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL JUAREZ CLEMENTE CANEJO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOM MALAN", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL JUAREZ CLEMENTE CANEJO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL JUAREZ CLEMENTE CANEJO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 82, "eja": 0, "total": 82, "gre": 5, "fora": 9, "op1": 29, "op2": 35, "op3": 9, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL JUAREZ CLEMENTE CANEJO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PADRE MANOEL DE PAIVA NETTO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL MONSENHOR BERNARDINO  PADILHA DA LUZ", "destino": "ESCOLA ESTADUAL DO BAIRRO DE AREIA BRANCA", "ef": 65, "em": 0, "eja": 0, "total": 65, "gre": 0, "fora": 28, "op1": 1, "op2": 6, "op3": 8, "op4": 22, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL SAO DOMINGOS SAVIO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO JESUINO ANTONIO DAVILA", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL SAO DOMINGOS SAVIO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 56, "em": 0, "eja": 0, "total": 56, "gre": 0, "fora": 0, "op1": 45, "op2": 6, "op3": 1, "op4": 4, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DE TEMPO INTEGRAL SAO DOMINGOS SAVIO", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DOM ANTONIO MALAN", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO MONTEIRO LOBATO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DOM ANTONIO MALAN", "destino": "ESCOLA MALAQUIAS MENDES DA SILVA", "ef": 0, "em": 22, "eja": 0, "total": 22, "gre": 0, "fora": 10, "op1": 9, "op2": 3, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DR JOSE ARAUJO DE SOUZA", "destino": "ESCOLA ESTADUAL MIGUEL ANTONIO DE AMORIM", "ef": 0, "em": 16, "eja": 0, "total": 16, "gre": 0, "fora": 16, "op1": 0, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL DR JOSE ARAUJO DE SOUZA", "destino": "ESCOLA MALAQUIAS MENDES DA SILVA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL EDUARDO SOUZA", "destino": "ESCOLA MALAQUIAS MENDES DA SILVA", "ef": 0, "em": 41, "eja": 0, "total": 41, "gre": 6, "fora": 0, "op1": 41, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL FRANCISCO RODRIGUES SANTANA", "destino": "ESCOLA ESTADUAL DE ALTERNÂNCIA", "ef": 0, "em": 33, "eja": 0, "total": 33, "gre": 3, "fora": 0, "op1": 33, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL GUIDO ALVES CARDOSO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO MONTEIRO LOBATO", "ef": 46, "em": 0, "eja": 0, "total": 46, "gre": 0, "fora": 0, "op1": 46, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JACOB FERREIRA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ENEIDE COELHO PAIXAO CAVALCANTI", "ef": 0, "em": 28, "eja": 4, "total": 32, "gre": 6, "fora": 16, "op1": 7, "op2": 8, "op3": 1, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JACOB FERREIRA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO JESUINO ANTONIO DAVILA", "ef": 0, "em": 20, "eja": 0, "total": 20, "gre": 2, "fora": 0, "op1": 5, "op2": 9, "op3": 6, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JACOB FERREIRA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO ANTONIO PADILHA", "ef": 0, "em": 0, "eja": 1, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JACOB FERREIRA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JACOB FERREIRA", "destino": "ESCOLA DOM ANTONIO CAMPELO", "ef": 0, "em": 44, "eja": 35, "total": 79, "gre": 24, "fora": 0, "op1": 74, "op2": 5, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JECONIAS JOSE DOS SANTOS", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ANTONIO CASSIMIRO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JECONIAS JOSE DOS SANTOS", "destino": "ESCOLA POETA JOSE RAULINO SAMPAIO", "ef": 78, "em": 0, "eja": 0, "total": 78, "gre": 0, "fora": 7, "op1": 35, "op2": 18, "op3": 13, "op4": 5, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOAO FERREIRA GOMES", "destino": "ESCOLA ESTADUAL MIGUEL ANTONIO DE AMORIM", "ef": 0, "em": 16, "eja": 0, "total": 16, "gre": 0, "fora": 0, "op1": 16, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOAO RODRIGUES DE MACEDO", "destino": "ESCOLA MALAQUIAS MENDES DA SILVA", "ef": 0, "em": 13, "eja": 0, "total": 13, "gre": 0, "fora": 13, "op1": 0, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOAQUIM FRANCISCO DA COSTA", "destino": "ESCOLA ESTADUAL MIGUEL ANTONIO DE AMORIM", "ef": 0, "em": 15, "eja": 0, "total": 15, "gre": 0, "fora": 15, "op1": 0, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOAQUIM FRANCISCO DA COSTA", "destino": "ESCOLA MANOEL MARINHO", "ef": 0, "em": 5, "eja": 0, "total": 5, "gre": 5, "fora": 0, "op1": 5, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE CICERO DE AMORIIM", "destino": "ESCOLA ESTADUAL MIGUEL ANTONIO DE AMORIM", "ef": 0, "em": 71, "eja": 9, "total": 80, "gre": 3, "fora": 0, "op1": 80, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE ESMERINDO RIBEIRO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO EDISON NOLASCO", "ef": 0, "em": 73, "eja": 0, "total": 73, "gre": 3, "fora": 0, "op1": 62, "op2": 3, "op3": 5, "op4": 0, "sem": 3}, {"origem": "ESCOLA MUNICIPAL JOSE ESMERINDO RIBEIRO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ENEIDE COELHO PAIXAO CAVALCANTI", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE ESMERINDO RIBEIRO", "destino": "ESCOLA NUCLEO DE MORADORES - 6", "ef": 0, "em": 69, "eja": 2, "total": 71, "gre": 9, "fora": 0, "op1": 70, "op2": 0, "op3": 1, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE ESMERINDO RIBEIRO", "destino": "ESCOLA NUCLEO DE MORADORES-7", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE ESMERINDO RIBEIRO", "destino": "ESCOLA SAO JOSE - PETROLINA", "ef": 0, "em": 66, "eja": 2, "total": 68, "gre": 3, "fora": 0, "op1": 46, "op2": 15, "op3": 7, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE MARTINS DE DEUS", "destino": "ESCOLA ESTADUAL MIGUEL ANTONIO DE AMORIM", "ef": 0, "em": 14, "eja": 0, "total": 14, "gre": 0, "fora": 0, "op1": 13, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSE NUNES DE SANTANA", "destino": "ESCOLA ANTONIO NUNES DOS SANTOS", "ef": 0, "em": 90, "eja": 5, "total": 95, "gre": 8, "fora": 4, "op1": 84, "op2": 0, "op3": 6, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL JOSE NUNES DE SANTANA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSEFA IZABEL SENA", "destino": "ESCOLA FRANCISCO XAVIER DOS SANTOS", "ef": 68, "em": 0, "eja": 0, "total": 68, "gre": 0, "fora": 0, "op1": 63, "op2": 3, "op3": 1, "op4": 1, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOSEFA IZABEL SENA", "destino": "ESCOLA SAO JOSE - PETROLINA", "ef": 30, "em": 0, "eja": 0, "total": 30, "gre": 1, "fora": 0, "op1": 28, "op2": 2, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOÃO BATISTA DOS SANTOS", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 0, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOÃO BATISTA DOS SANTOS", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO JORNALISTA JOAO FERREIRA GOMES", "ef": 0, "em": 14, "eja": 0, "total": 14, "gre": 1, "fora": 0, "op1": 6, "op2": 8, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JOÃO BATISTA DOS SANTOS", "destino": "ESCOLA DE REFERENCIA EM ENSINO MÉDIO PROFESSORA EVANIRA DE SOUZA DIAS", "ef": 0, "em": 95, "eja": 0, "total": 95, "gre": 7, "fora": 3, "op1": 74, "op2": 16, "op3": 1, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL JOÃO BATISTA DOS SANTOS", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 0, "em": 24, "eja": 0, "total": 24, "gre": 1, "fora": 0, "op1": 23, "op2": 0, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL JULIA ELISA COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 3, "eja": 0, "total": 3, "gre": 3, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JULIA ELISA COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOM MALAN", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JULIA ELISA COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO GERCINO COELHO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JULIA ELISA COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PADRE MANOEL DE PAIVA NETTO", "ef": 0, "em": 142, "eja": 0, "total": 142, "gre": 10, "fora": 22, "op1": 79, "op2": 24, "op3": 17, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JULIA ELISA COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PROFESSORA OSA SANTANA DE CARVALHO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 0, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL JULIA ELISA COELHO", "destino": "ESCOLA PROFESSORA ADELINA ALMEIDA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL LAURA VICUNA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 3, "em": 0, "eja": 0, "total": 3, "gre": 0, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL LAURA VICUNA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR HUMBERTO SOARES", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 0, "op2": 0, "op3": 0, "op4": 1, "sem": 0}, {"origem": "ESCOLA MUNICIPAL LAURA VICUNA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR MANOEL XAVIER PAES BARRETO", "ef": 90, "em": 0, "eja": 0, "total": 90, "gre": 0, "fora": 2, "op1": 43, "op2": 40, "op3": 4, "op4": 1, "sem": 0}, {"origem": "ESCOLA MUNICIPAL LAURA VICUNA", "destino": "ESCOLA POETA JOSE RAULINO SAMPAIO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL LUIZ DE SOUZA", "destino": "ESCOLA ESTADUAL DE ALTERNÂNCIA", "ef": 0, "em": 70, "eja": 12, "total": 82, "gre": 9, "fora": 1, "op1": 78, "op2": 1, "op3": 1, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL LUIZ RODRIGUES DE ARAUJO", "destino": "ESCOLA ESTADUAL DO BAIRRO DE AREIA BRANCA", "ef": 206, "em": 0, "eja": 0, "total": 206, "gre": 0, "fora": 11, "op1": 20, "op2": 15, "op3": 129, "op4": 31, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MAE VITORIA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 56, "eja": 0, "total": 56, "gre": 0, "fora": 7, "op1": 19, "op2": 18, "op3": 12, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MANOEL ALVES NOGUEIRA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO NOSSA SENHORA APARECIDA", "ef": 60, "em": 0, "eja": 0, "total": 60, "gre": 0, "fora": 0, "op1": 59, "op2": 0, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL MANOEL ALVES NOGUEIRA", "destino": "ESCOLA DOUTOR DIEGO REGO BARROS", "ef": 78, "em": 0, "eja": 0, "total": 78, "gre": 0, "fora": 0, "op1": 2, "op2": 74, "op3": 0, "op4": 0, "sem": 2}, {"origem": "ESCOLA MUNICIPAL MANOEL NUNES BARBOSA", "destino": "ESCOLA ANTONIO NUNES DOS SANTOS", "ef": 0, "em": 22, "eja": 0, "total": 22, "gre": 0, "fora": 3, "op1": 2, "op2": 16, "op3": 1, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MANOEL NUNES BARBOSA", "destino": "ESCOLA ESTADUAL DE ALTERNÂNCIA", "ef": 0, "em": 5, "eja": 0, "total": 5, "gre": 5, "fora": 0, "op1": 5, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MANSUETO DE LAVOR", "destino": "ESCOLA ANTONIO NUNES DOS SANTOS", "ef": 2, "em": 0, "eja": 0, "total": 2, "gre": 0, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MANSUETO DE LAVOR", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO MONTEIRO LOBATO", "ef": 2, "em": 0, "eja": 0, "total": 2, "gre": 0, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MARECHAL MASCARENHAS DE MORAES", "destino": "ESCOLA ESTADUAL DO BAIRRO DE AREIA BRANCA", "ef": 96, "em": 0, "eja": 0, "total": 96, "gre": 0, "fora": 71, "op1": 3, "op2": 2, "op3": 5, "op4": 13, "sem": 2}, {"origem": "ESCOLA MUNICIPAL MARIA CLARA MACHADO", "destino": "ESCOLA ERIKA THAYNARA DA SILVA LEITE", "ef": 87, "em": 0, "eja": 0, "total": 87, "gre": 0, "fora": 0, "op1": 86, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MARIA DAS GRACAS DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO MONTEIRO LOBATO", "ef": 7, "em": 0, "eja": 0, "total": 7, "gre": 0, "fora": 0, "op1": 7, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MARIA SOLEDADE ALVES", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ENEIDE COELHO PAIXAO CAVALCANTI", "ef": 119, "em": 0, "eja": 0, "total": 119, "gre": 0, "fora": 2, "op1": 24, "op2": 62, "op3": 21, "op4": 10, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MARIA SOLEDADE ALVES", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO JESUINO ANTONIO DAVILA", "ef": 20, "em": 0, "eja": 0, "total": 20, "gre": 0, "fora": 0, "op1": 20, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MOISES BARRETO DOS SANTOS", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL MOISES BARRETO DOS SANTOS", "destino": "ESCOLA MANOEL MESSIAS BARBOSA", "ef": 0, "em": 77, "eja": 0, "total": 77, "gre": 6, "fora": 15, "op1": 47, "op2": 8, "op3": 6, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL NELI MARIA SANTANA", "destino": "ESCOLA MANOEL MARINHO", "ef": 83, "em": 0, "eja": 0, "total": 83, "gre": 0, "fora": 0, "op1": 82, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA APARECIDA", "destino": "ESCOLA MALAQUIAS MENDES DA SILVA", "ef": 0, "em": 20, "eja": 0, "total": 20, "gre": 0, "fora": 1, "op1": 19, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA DAS GRAÇAS", "destino": "ESCOLA ANTONIO NUNES DOS SANTOS", "ef": 35, "em": 0, "eja": 0, "total": 35, "gre": 0, "fora": 0, "op1": 35, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "CENTRO DE EDUCACAO DE JOVENS E ADULTOS JOAO BARRACAO", "ef": 0, "em": 3, "eja": 11, "total": 14, "gre": 2, "fora": 0, "op1": 7, "op2": 5, "op3": 2, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ENEIDE COELHO PAIXAO CAVALCANTI", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO JESUINO ANTONIO DAVILA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO ANTONIO PADILHA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 5, "eja": 0, "total": 5, "gre": 5, "fora": 0, "op1": 5, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOM MALAN", "ef": 0, "em": 1, "eja": 1, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO JORNALISTA JOAO FERREIRA GOMES", "ef": 0, "em": 13, "eja": 8, "total": 21, "gre": 15, "fora": 2, "op1": 17, "op2": 2, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PADRE MANOEL DE PAIVA NETTO", "ef": 0, "em": 7, "eja": 0, "total": 7, "gre": 7, "fora": 0, "op1": 7, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PROFESSORA OSA SANTANA DE CARVALHO", "ef": 0, "em": 239, "eja": 0, "total": 239, "gre": 6, "fora": 78, "op1": 61, "op2": 58, "op3": 41, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DE REFERENCIA EM ENSINO MÉDIO PROFESSORA EVANIRA DE SOUZA DIAS", "ef": 0, "em": 4, "eja": 0, "total": 4, "gre": 4, "fora": 0, "op1": 4, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL NOSSA SENHORA RAINHA DOS ANJOS -CAIC", "destino": "ESCOLA DOM ANTONIO CAMPELO", "ef": 0, "em": 3, "eja": 0, "total": 3, "gre": 3, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL OLAVO BILAC", "destino": "ESCOLA MALAQUIAS MENDES DA SILVA", "ef": 0, "em": 13, "eja": 0, "total": 13, "gre": 1, "fora": 0, "op1": 12, "op2": 0, "op3": 1, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL OSORIO LEONIDAS DE SIQUEIRA", "destino": "ESCOLA PROFESSORA WILMA WZELY CUNHA COELHO AMORIM", "ef": 128, "em": 0, "eja": 0, "total": 128, "gre": 0, "fora": 11, "op1": 88, "op2": 24, "op3": 5, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PATRICIA DUARTE RIBEIRO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO DOM AVELAR BRANDAO VILELA", "ef": 25, "em": 0, "eja": 0, "total": 25, "gre": 0, "fora": 0, "op1": 25, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PAULO FREIRE", "destino": "ESCOLA ANTONIO NUNES DOS SANTOS", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PAULO FREIRE", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO JORNALISTA JOAO FERREIRA GOMES", "ef": 0, "em": 58, "eja": 14, "total": 72, "gre": 19, "fora": 0, "op1": 64, "op2": 7, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL PAULO FREIRE", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PROFESSORA OSA SANTANA DE CARVALHO", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 1, "fora": 0, "op1": 0, "op2": 1, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL PAULO FREIRE", "destino": "ESCOLA DE REFERENCIA EM ENSINO MÉDIO PROFESSORA EVANIRA DE SOUZA DIAS", "ef": 0, "em": 115, "eja": 0, "total": 115, "gre": 9, "fora": 5, "op1": 82, "op2": 24, "op3": 4, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PAULO FREIRE", "destino": "ESCOLA DOM ANTONIO CAMPELO", "ef": 0, "em": 0, "eja": 1, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PAULO FREIRE", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 0, "em": 6, "eja": 22, "total": 28, "gre": 1, "fora": 22, "op1": 5, "op2": 0, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL PROFESSOR ANEZIO LEAO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL EDUARDO COELHO", "ef": 54, "em": 0, "eja": 0, "total": 54, "gre": 0, "fora": 9, "op1": 13, "op2": 12, "op3": 13, "op4": 7, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR JOSE JOAQUIM", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL JOAQUIM ANDRE CAVALCANT", "ef": 191, "em": 0, "eja": 0, "total": 191, "gre": 0, "fora": 1, "op1": 187, "op2": 0, "op3": 3, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR JOSE JOAQUIM", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MOYSES BARBOSA", "ef": 2, "em": 0, "eja": 0, "total": 2, "gre": 0, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR JOSE JOAQUIM", "destino": "ESCOLA ESTADUAL DO BAIRRO DE AREIA BRANCA", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR NICOLAU BOSCARDIN", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL EDUARDO COELHO", "ef": 0, "em": 0, "eja": 6, "total": 6, "gre": 1, "fora": 0, "op1": 6, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR NICOLAU BOSCARDIN", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOM MALAN", "ef": 0, "em": 90, "eja": 0, "total": 90, "gre": 3, "fora": 35, "op1": 10, "op2": 11, "op3": 34, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR NICOLAU BOSCARDIN", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR NICOLAU BOSCARDIN", "destino": "ESCOLA PROFESSORA ADELINA ALMEIDA", "ef": 0, "em": 19, "eja": 2, "total": 21, "gre": 7, "fora": 0, "op1": 21, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR RICARDO RODRIGUES DE MIRANDA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR RICARDO RODRIGUES DE MIRANDA", "destino": "ESCOLA MANOEL MESSIAS BARBOSA", "ef": 0, "em": 20, "eja": 0, "total": 20, "gre": 2, "fora": 1, "op1": 19, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSOR WALTER GIL", "destino": "ESCOLA ESTADUAL DO BAIRRO DE AREIA BRANCA", "ef": 117, "em": 0, "eja": 0, "total": 117, "gre": 0, "fora": 68, "op1": 8, "op2": 10, "op3": 10, "op4": 21, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "CENTRO DE EDUCACAO DE JOVENS E ADULTOS JOAO BARRACAO", "ef": 0, "em": 102, "eja": 0, "total": 102, "gre": 3, "fora": 53, "op1": 14, "op2": 6, "op3": 29, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ANTONIO CASSIMIRO", "ef": 0, "em": 4, "eja": 0, "total": 4, "gre": 4, "fora": 0, "op1": 4, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO GERCINO COELHO", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 3, "eja": 0, "total": 3, "gre": 2, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "ESCOLA DOM ANTONIO CAMPELO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ANETE ROLIM DE ALBUQUERQUE GOMES", "destino": "ESCOLA PROFESSORA ADELINA ALMEIDA", "ef": 0, "em": 3, "eja": 0, "total": 3, "gre": 3, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "CENTRO DE EDUCACAO DE JOVENS E ADULTOS JOAO BARRACAO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ANTONIO CASSIMIRO", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO ANTONIO PADILHA", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO CLEMENTINO COELHO", "ef": 0, "em": 135, "eja": 0, "total": 135, "gre": 9, "fora": 42, "op1": 47, "op2": 29, "op3": 17, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOM MALAN", "ef": 0, "em": 4, "eja": 0, "total": 4, "gre": 3, "fora": 0, "op1": 4, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 3, "eja": 0, "total": 3, "gre": 3, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO GERCINO COELHO", "ef": 0, "em": 91, "eja": 0, "total": 91, "gre": 3, "fora": 21, "op1": 50, "op2": 12, "op3": 8, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO JORNALISTA JOAO FERREIRA GOMES", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 7, "eja": 0, "total": 7, "gre": 6, "fora": 0, "op1": 7, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ELIETE ARAUJO DE SOUZA", "destino": "ESCOLA PROFESSORA ADELINA ALMEIDA", "ef": 0, "em": 7, "eja": 0, "total": 7, "gre": 7, "fora": 0, "op1": 7, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LAURITA COELHO LEDA FERREIRA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO PADRE LUIZ CASSIANO", "ef": 118, "em": 0, "eja": 0, "total": 118, "gre": 1, "fora": 4, "op1": 85, "op2": 16, "op3": 10, "op4": 3, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LUIZA DE CASTRO FERREIRA E SILVA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO PADRE LUIZ CASSIANO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LUIZA DE CASTRO FERREIRA E SILVA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LUIZA DE CASTRO FERREIRA E SILVA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR HUMBERTO SOARES", "ef": 5, "em": 0, "eja": 0, "total": 5, "gre": 0, "fora": 0, "op1": 2, "op2": 3, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LUIZA DE CASTRO FERREIRA E SILVA", "destino": "ESCOLA DOM ANTONIO CAMPELO", "ef": 11, "em": 0, "eja": 0, "total": 11, "gre": 0, "fora": 0, "op1": 11, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LUIZA DE CASTRO FERREIRA E SILVA", "destino": "ESCOLA POETA CARLOS DRUMOND DE ANDRADE", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 1, "op1": 0, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LUIZA DE CASTRO FERREIRA E SILVA", "destino": "ESCOLA POETA JOSE RAULINO SAMPAIO", "ef": 217, "em": 0, "eja": 0, "total": 217, "gre": 0, "fora": 115, "op1": 0, "op2": 2, "op3": 11, "op4": 87, "sem": 2}, {"origem": "ESCOLA MUNICIPAL PROFESSORA LÚCIA MOREIRA DE SOUZA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO MONTEIRO LOBATO", "ef": 50, "em": 0, "eja": 0, "total": 50, "gre": 0, "fora": 0, "op1": 50, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA MARIA LUIZA BARBOSA", "destino": "ESCOLA POETA CARLOS DRUMOND DE ANDRADE", "ef": 119, "em": 0, "eja": 0, "total": 119, "gre": 1, "fora": 3, "op1": 115, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA MARIA ODETE SAMPAIO GOMES", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR HUMBERTO SOARES", "ef": 2, "em": 0, "eja": 0, "total": 2, "gre": 0, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA MARIA ODETE SAMPAIO GOMES", "destino": "ESCOLA DOM ANTONIO CAMPELO", "ef": 69, "em": 0, "eja": 0, "total": 69, "gre": 0, "fora": 0, "op1": 67, "op2": 0, "op3": 2, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA MARIA ODETE SAMPAIO GOMES", "destino": "ESCOLA ESTADUAL DO BAIRRO DE AREIA BRANCA", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA MAROQUINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL EDUARDO COELHO", "ef": 3, "em": 0, "eja": 0, "total": 3, "gre": 0, "fora": 1, "op1": 0, "op2": 0, "op3": 0, "op4": 2, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA MAROQUINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MOYSES BARBOSA", "ef": 108, "em": 0, "eja": 0, "total": 108, "gre": 0, "fora": 0, "op1": 66, "op2": 29, "op3": 9, "op4": 4, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ZELIA MATIAS", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL MARECHAL ANTONIO ALVES FILHO", "ef": 3, "em": 0, "eja": 0, "total": 3, "gre": 0, "fora": 0, "op1": 3, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ZELIA MATIAS", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR MANOEL XAVIER PAES BARRETO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ZELIA MATIAS", "destino": "ESCOLA POETA JOSE RAULINO SAMPAIO", "ef": 86, "em": 0, "eja": 0, "total": 86, "gre": 0, "fora": 1, "op1": 70, "op2": 7, "op3": 6, "op4": 2, "sem": 0}, {"origem": "ESCOLA MUNICIPAL PROFESSORA ZELIA MATIAS", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL RICARDINA FERREIRA DA SILVA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO NUCLEO DE MORADORES 11", "ef": 60, "em": 0, "eja": 0, "total": 60, "gre": 0, "fora": 0, "op1": 58, "op2": 2, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL RICARDO SOARES COELHO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO DOM AVELAR BRANDAO VILELA", "ef": 12, "em": 0, "eja": 0, "total": 12, "gre": 0, "fora": 0, "op1": 12, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL RICARDO SOARES COELHO", "destino": "ESCOLA NUCLEO DE MORADORES - 6", "ef": 66, "em": 0, "eja": 0, "total": 66, "gre": 0, "fora": 0, "op1": 66, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL RICARDO SOARES COELHO", "destino": "ESCOLA NUCLEO DE MORADORES-7", "ef": 25, "em": 0, "eja": 0, "total": 25, "gre": 0, "fora": 0, "op1": 0, "op2": 22, "op3": 3, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL RUBEM AMORIM ARAUJO", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL EDUARDO COELHO", "ef": 43, "em": 0, "eja": 0, "total": 43, "gre": 0, "fora": 11, "op1": 14, "op2": 9, "op3": 5, "op4": 4, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "CENTRO DE EDUCACAO DE JOVENS E ADULTOS JOAO BARRACAO", "ef": 0, "em": 0, "eja": 1, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO ANTONIO CASSIMIRO", "ef": 0, "em": 172, "eja": 0, "total": 172, "gre": 0, "fora": 167, "op1": 0, "op2": 0, "op3": 5, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO DOM AVELAR BRANDAO VILELA", "ef": 0, "em": 0, "eja": 6, "total": 6, "gre": 6, "fora": 0, "op1": 6, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO PADRE LUIZ CASSIANO", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO ANTONIO PADILHA", "ef": 0, "em": 20, "eja": 26, "total": 46, "gre": 17, "fora": 0, "op1": 23, "op2": 18, "op3": 4, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOM MALAN", "ef": 0, "em": 2, "eja": 0, "total": 2, "gre": 2, "fora": 0, "op1": 2, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO DOUTOR PACIFICO RODRIGUES DA LUZ", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 0, "op2": 1, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO OTACILIO NUNES DE SOUZA", "ef": 0, "em": 4, "eja": 5, "total": 9, "gre": 9, "fora": 0, "op1": 9, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA DE REFERENCIA EM ENSINO MEDIO PROFESSORA OSA SANTANA DE CARVALHO", "ef": 0, "em": 1, "eja": 0, "total": 1, "gre": 1, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL SANTA TEREZINHA", "destino": "ESCOLA PROFESSORA ADELINA ALMEIDA", "ef": 0, "em": 13, "eja": 0, "total": 13, "gre": 12, "fora": 0, "op1": 11, "op2": 1, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL SANTO ANTONIO", "destino": "ESCOLA MANOEL MESSIAS BARBOSA", "ef": 0, "em": 11, "eja": 0, "total": 11, "gre": 0, "fora": 1, "op1": 3, "op2": 0, "op3": 6, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL TENENTE JESSE", "destino": "ESCOLA POETA JOSE RAULINO SAMPAIO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 1, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA MUNICIPAL TERRA DA LIBERDADE", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO EDISON NOLASCO", "ef": 34, "em": 0, "eja": 0, "total": 34, "gre": 0, "fora": 1, "op1": 21, "op2": 11, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL TERRA DA LIBERDADE", "destino": "ESCOLA POETA JOSE RAULINO SAMPAIO", "ef": 1, "em": 0, "eja": 0, "total": 1, "gre": 0, "fora": 0, "op1": 0, "op2": 0, "op3": 0, "op4": 0, "sem": 1}, {"origem": "ESCOLA MUNICIPAL THASSIO RANGEL PEREIRA LIMA", "destino": "ESCOLA MANOEL MESSIAS BARBOSA", "ef": 0, "em": 57, "eja": 0, "total": 57, "gre": 1, "fora": 6, "op1": 40, "op2": 5, "op3": 6, "op4": 0, "sem": 0}, {"origem": "ESCOLA NOVA COHAB VI", "destino": "ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL PROFESSOR HUMBERTO SOARES", "ef": 4, "em": 0, "eja": 0, "total": 4, "gre": 0, "fora": 0, "op1": 4, "op2": 0, "op3": 0, "op4": 0, "sem": 0}, {"origem": "ESCOLA NOVA COHAB VI", "destino": "ESCOLA PROFESSOR SIMAO AMORIM DURANDO", "ef": 74, "em": 0, "eja": 0, "total": 74, "gre": 0, "fora": 0, "op1": 68, "op2": 4, "op3": 1, "op4": 1, "sem": 0}], vagas: []};
+  const calcs = {}, draws = {};
+  let params = {origem: '', destino: '', etapa: 'todas'};
+  const rerun = () => { for (const n in draws) dash.draw(n); };
+  window.dash = {
+    colors: ['#2f6fb5', '#4f9a8a', '#c08a2b', '#8a5bb0'],
+    params: () => Object.assign({}, params),
+    setParams: (p) => { params = Object.assign({}, params, p); rerun(); },
+    resetParams: () => { params = {origem: '', destino: '', etapa: 'todas'}; rerun(); },
+    calc: (name, def) => { calcs[name] = def; },
+    data: (name) => {
+      if (calcs[name]) { try { return {status: 'ok', data: calcs[name].fn(...calcs[name].inputs.map((i) => DATA[i]))}; } catch (e) { return {status: 'error'}; } }
+      return DATA[name] ? {status: 'ok', data: DATA[name]} : {status: 'error'};
+    },
+    draw: (name, fn) => {
+      if (fn) draws[name] = fn;
+      const f = draws[name]; if (!f) return;
+      for (const el of document.querySelectorAll('[data-draw="' + name + '"]')) f(el);
+    }
+  };
+})();
+</script>
+</head><body><div class="wrap">
+<style>
+.rc{display:grid;gap:var(--cds-gap-lg);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
+.rc h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0}
+.rc h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 4px}
+.rc-sub,.rc-hint{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:4px 0 0}
+.rc-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:var(--cds-gap-sm);align-items:end;background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md)}
+.rc-bar label{display:grid;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rc-bar select{width:100%;min-height:42px;font-size:15px;background-color:var(--color-bg);color:var(--color-fg)}
+.rc-in{width:100%;min-height:42px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg)}
+.rc-in:focus-visible{outline:2px solid var(--color-fg);outline-offset:1px}
+.rc-fld{position:relative}
+.rc-sug{position:absolute;left:0;right:0;top:100%;z-index:20;margin:4px 0 0;padding:4px;list-style:none;max-height:280px;overflow:auto;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;display:none}
+.rc-fld.open .rc-sug{display:block}
+.rc-sug button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--color-fg);background:none;border:0;border-radius:6px;padding:9px 10px;cursor:pointer;min-height:40px}
+.rc-sug button:hover,.rc-sug button:focus-visible,.rc-sug button.on{background:color-mix(in srgb,var(--color-fg) 8%,transparent);outline:none}
+.rc-sug li.none{padding:9px 10px;color:var(--color-fg-muted);font-size:14px}
+.rc h3{font-size:15px;font-weight:var(--cds-font-weight-medium);margin:var(--cds-gap-lg) 0 0}
+.rc-clear{font:inherit;font-size:14px;min-height:42px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);background:var(--color-bg);color:var(--color-fg);cursor:pointer;padding:0 14px}
+.rc-clear:focus-visible{outline:2px solid var(--color-fg);outline-offset:2px}
+.rc-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-sm)}
+.rc-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-md) var(--cds-pad-lg)}
+.rc-card span{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rc-card strong{display:block;font-family:var(--font-anthropic-serif);font-weight:400;font-size:clamp(26px,3vw,34px);line-height:1.15;font-variant-numeric:tabular-nums;margin-top:4px;min-height:1.15em}
+.rc-card small{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rc-box{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.rc-tw{overflow:auto;max-height:560px;margin-top:var(--cds-gap-sm)}
+.rc table{width:100%;border-collapse:collapse;font-size:14px}
+.rc th,.rc td{padding:8px 10px;border-bottom:1px solid var(--color-border-line);text-align:left;vertical-align:middle}
+.rc thead th{position:sticky;top:0;z-index:1;background:color-mix(in srgb,var(--color-fg) 6%,var(--color-panel));font-weight:var(--cds-font-weight-medium);font-size:13px}
+.rc tfoot td{font-weight:var(--cds-font-weight-medium);border-bottom:0;border-top:2px solid var(--color-border-line)}
+.rc td.n,.rc th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc tbody tr:nth-child(even){background:color-mix(in srgb,var(--color-fg) 3%,transparent)}
+.rc-cell{display:grid;grid-template-columns:minmax(40px,1fr) auto;gap:8px;align-items:center;min-width:110px}
+.rc-cell i{display:block;height:10px;border-radius:2px;background:var(--rc-c)}
+.rc-cell b{font-weight:400;font-variant-numeric:tabular-nums;text-align:right;min-width:3ch}
+.rc-neg{color:var(--color-bad);font-weight:var(--cds-font-weight-medium)}
+.rc-opts{display:grid;gap:8px;margin:var(--cds-gap-md) 0;min-height:60px}
+.rc-opt{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px}
+.rc-opt .t{height:14px;border-radius:3px;min-width:2px}
+.rc-opt b{font-variant-numeric:tabular-nums;text-align:right;font-weight:var(--cds-font-weight-medium);white-space:nowrap}
+.rc-opt b span{color:var(--color-fg-muted);font-weight:400}
+.rc-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:var(--cds-gap-lg)}
+.rc details{font-size:14px;color:var(--color-fg-muted)}
+.rc details summary{cursor:pointer;color:var(--color-fg);min-height:32px}
+.rc details p{margin:8px 0;max-width:90ch}
+@media (max-width:560px){.rc th,.rc td{padding:6px 5px;font-size:13px}.rc-cell{min-width:80px}}
+</style>
+
+<div class="rc">
+<header id="topo">
+<h1>Recepção de alunos 2027</h1>
+<p class="rc-sub">Alunos da Rede Municipal de Petrolina encaminhados para a Rede Estadual (GRE Sertão do Médio São Francisco). Clique no campo para ver a lista de escolas, ou digite parte do nome (por exemplo, "Jacob") para a lista diminuir: todos os números e tabelas mudam juntos.</p>
+</header>
+
+<section class="rc-bar" id="filtros">
+<label for="f-origem">Escola do município
+<span class="rc-fld" id="w-origem"><input id="f-origem" class="rc-in" type="search" placeholder="Digite ou escolha na lista" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="s-origem"><ul class="rc-sug" id="s-origem" role="listbox" data-draw="sug" data-key="origem" data-source="pares"></ul></span></label>
+<label for="f-destino">Escola do Estado
+<span class="rc-fld" id="w-destino"><input id="f-destino" class="rc-in" type="search" placeholder="Digite ou escolha na lista" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="s-destino"><ul class="rc-sug" id="s-destino" role="listbox" data-draw="sug" data-key="destino" data-source="pares"></ul></span></label>
+<label for="f-etapa">Etapa
+<select id="f-etapa" class="dash-select"><option value="todas">Todas</option><option value="ef">Fundamental (6º ano)</option><option value="em">Médio (1º ano e EJA)</option></select></label>
+<button type="button" class="rc-clear" id="limpar">Limpar filtros</button>
+</section>
+
+<section class="rc-cards" id="numeros">
+<div class="rc-card" id="c-alunos" data-embeddable><span>Alunos</span><strong class="dash-skeleton" data-draw="kpi" data-source="resumo" data-field="alunos" data-row="0">—</strong><small>inclui <b data-draw="kpi" data-source="resumo" data-field="gre" data-row="0">—</b> lançados no SIEPE pela GRE</small></div>
+<div class="rc-card" id="c-mun" data-embeddable><span>Escolas do município</span><strong class="dash-skeleton" data-draw="kpi" data-source="resumo" data-field="esc_mun" data-row="0">—</strong><small>de onde saíram</small></div>
+<div class="rc-card" id="c-est" data-embeddable><span>Escolas do Estado</span><strong class="dash-skeleton" data-draw="kpi" data-source="resumo" data-field="esc_est" data-row="0">—</strong><small>para onde foram</small></div>
+</section>
+
+<section class="rc-box" id="origem-destino" data-embeddable>
+<h2>Qual escola do município foi para qual escola do Estado</h2>
+<p class="rc-hint">Uma linha para cada par de escolas, agrupado pela escola do município. A escola de destino de todos os alunos foi definida pela GRE. A coluna "Já tinham registro no SIEPE" mostra quantos alunos da linha a rede municipal não conseguiu lançar porque já tinham cadastro no SIEPE (ou não tinham CPF); a própria GRE fez o lançamento deles.</p>
+<div class="rc-tw"><table data-source="pares" data-row-key="origem,destino">
+<thead><tr><th data-field="origem">Escola do município</th><th data-field="destino">Escola do Estado</th><th>Etapa</th><th class="n" data-field="total">Alunos</th><th class="n" data-field="gre">Já tinham registro no SIEPE</th></tr></thead>
+<tbody data-draw="t-pares"></tbody>
+<tfoot><tr><td colspan="3">Total</td><td class="n"><span data-draw="kpi" data-source="resumo" data-field="alunos" data-row="0">—</span></td><td class="n"><span data-draw="kpi" data-source="resumo" data-field="gre" data-row="0">—</span></td></tr></tfoot>
+</table></div>
+</section>
+
+<section class="rc-box" id="opcoes" data-embeddable>
+<h2>Opções das famílias</h2>
+<p class="rc-hint">Em qual das opções de escola indicadas pela família o aluno ficou. "Fora das opções" quer dizer que a escola de destino não estava entre as opções indicadas pela família. Segue os filtros acima.</p>
+<div class="rc-opts" data-draw="opts" data-source="resumo"></div>
+<div class="rc-tw" data-source="pares"><table>
+<thead><tr><th>Escola do Estado</th><th class="n">Alunos</th><th class="n">1ª opção</th><th class="n">2ª opção</th><th class="n">3ª opção</th><th class="n">4ª opção</th><th class="n">Fora das opções</th><th class="n">Sem opções</th></tr></thead>
+<tbody data-draw="t-opts"></tbody>
+</table></div>
+</section>
+
+<p class="rc-foot">Atualizado em 14/12/2026.</p>
+</div>
+
+<script>
+{
+  const loc = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['R$', '']});
+  window.rcF = loc.format(',d');
+  window.rcF1 = loc.format(',.1f');
+  const AB = [
+    [/^ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL E MEDIO /, 'EREFEM '],
+    [/^ESCOLA DE REFERENCIA EM ENSINO M[EÉ]DIO /, 'EREM '],
+    [/^ESCOLA DE REFERENCIA EM ENSINO FUNDAMENTAL /, 'EREF '],
+    [/^ESCOLA MUNICIPAL DE EDUCA[CÇ][AÃ]O EM TEMPO INTEGRAL /, 'EMETI '],
+    [/^ESCOLA MUNICIPAL DE TEMPO INTEGRAL /, 'EMTI '],
+    [/^ESCOLA MUNICIPAL /, 'EM '],
+    [/^CENTRO DE EDUCACAO DE JOVENS E ADULTOS /, 'CEJA '],
+    [/^ESCOLA T[EÉ]CNICA ESTADUAL /, 'ETE ']
+  ];
+  const SMALL = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'em']);
+  const KEEP = new Set(['EREFEM', 'EREM', 'EREF', 'EMETI', 'EMTI', 'EM', 'CEJA', 'ETE', 'XVI', 'II', 'VI', 'CAIC', '-CAIC']);
+  window.rcShort = (s) => {
+    s = String(s == null ? '' : s).trim();
+    for (const [r, t] of AB) { if (r.test(s)) { s = s.replace(r, t); break; } }
+    return s.split(/\s+/).map((w, i) => KEEP.has(w) ? w : (i > 0 && SMALL.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0) + w.slice(1).toLowerCase())).join(' ');
+  };
+  window.rcVal = (r, et) => et === 'ef' ? (+r.ef || 0) : et === 'em' ? (+r.em || 0) + (+r.eja || 0) : (+r.total || 0);
+  const SIG = new Set(['em', 'emeti', 'emti', 'eref', 'erem', 'erefem', 'ceja', 'ete', 'escola', 'municipal', 'estadual', 'de', 'da', 'do', 'das', 'dos', 'e']);
+  window.rcNorm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  window.rcHas = (name, q) => { const w = rcNorm(q).split(' ').filter((x) => x && !SIG.has(x)); if (!w.length) return true; const t = ' ' + rcNorm(name) + ' '; return w.every((x) => t.includes(x)); };
+  window.rcPares = (pares, p) => pares.filter((r) => rcHas(r.origem, p.origem) && rcHas(r.destino, p.destino) && rcVal(r, p.etapa || 'todas') > 0);
+  window.rcCell = (v, max, color) => {
+    const w = document.createElement('div'); w.className = 'rc-cell'; w.style.setProperty('--rc-c', color);
+    const bar = document.createElement('div'); const i = document.createElement('i'); i.style.width = (max ? v / max * 100 : 0) + '%'; bar.append(i);
+    const b = document.createElement('b'); b.textContent = rcF(v);
+    w.append(bar, b); return w;
+  };
+}
+</script>
+
+<script>
+dash.calc('resumo', {
+  title: 'Totais com os filtros escolhidos',
+  description: 'Soma de alunos, escolas e opções das famílias conforme a escola do município, a escola do Estado e a etapa escolhidas.',
+  inputs: ['pares', 'vagas'],
+  fn: (pares, vagas) => {
+    const p = dash.params(), n = (v) => +v || 0;
+    const IGN = new Set(['em', 'emeti', 'emti', 'eref', 'erem', 'erefem', 'ceja', 'ete', 'escola', 'municipal', 'estadual', 'de', 'da', 'do', 'das', 'dos', 'e']);
+    const norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    const has = (name, q) => { const w = norm(q).split(' ').filter((x) => x && !IGN.has(x)); if (!w.length) return true; const t = ' ' + norm(name) + ' '; return w.every((x) => t.includes(x)); };
+    const val = (r) => p.etapa === 'ef' ? n(r.ef) : p.etapa === 'em' ? n(r.em) + n(r.eja) : n(r.total);
+    const sel = pares.filter((r) => has(r.origem, p.origem) && has(r.destino, p.destino) && val(r) > 0);
+    const filtrado = p.origem || p.destino || (p.etapa && p.etapa !== 'todas');
+    const destinos = new Set(sel.map((r) => r.destino));
+    const vs = filtrado ? vagas.filter((r) => destinos.has(r.escola)) : vagas;
+    const soma = (rows, f) => rows.reduce((t, r) => t + f(r), 0);
+    const ofertadas = soma(vs, (r) => n(r.ofertadas)), ocupadas = soma(vs, (r) => n(r.ocupadas));
+    return [{
+      alunos: soma(sel, val),
+      esc_mun: new Set(sel.map((r) => r.origem)).size,
+      esc_est: destinos.size,
+      ofertadas, ocupadas, sobra: ofertadas - ocupadas,
+      pct_ocup: ofertadas ? Math.round(ocupadas / ofertadas * 1000) / 10 : 0,
+      diferenca: soma(vs, (r) => n(r.diferenca)),
+      gre: soma(sel, (r) => n(r.gre)),
+      op1: soma(sel, (r) => n(r.op1)), op2: soma(sel, (r) => n(r.op2)), op3: soma(sel, (r) => n(r.op3)), op4: soma(sel, (r) => n(r.op4)),
+      fora: soma(sel, (r) => n(r.fora)), sem: soma(sel, (r) => n(r.sem))
+    }];
+  }
+});
+</script>
+
+<script>
+{
+  const P = () => Object.assign({origem: '', destino: '', etapa: 'todas'}, dash.params());
+  const ETAPA = (r) => [[+r.ef, '6º ano'], [+r.em, '1º ano EM'], [+r.eja, 'EJA Médio']].filter((x) => x[0] > 0).map((x) => x[1]).join(' e ');
+  const msg = (el, cols, text) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = cols; td.className = 'rc-hint'; td.textContent = text; tr.append(td); el.append(tr); };
+
+  dash.draw('kpi', (el) => {
+    const d = dash.data('resumo');
+    if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+    if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+    const f = el.dataset.field, v = d.data[0][f];
+    el.textContent = f === 'pct_ocup' ? rcF1(v) + '%' : (f === 'diferenca' && v > 0 ? '+' : '') + rcF(v);
+  });
+
+  dash.draw('sug', (ul) => {
+    const key = ul.dataset.key, d = dash.data('pares'), p = P();
+    const other = key === 'origem' ? 'destino' : 'origem';
+    let q = '';
+    for (const i of document.querySelectorAll('#f-' + key)) q = i.value;
+    const rows = d.status === 'ok' ? d.data : [];
+    const names = [...new Set(rows.filter((r) => rcHas(r[other], p[other]) && rcVal(r, p.etapa) > 0).map((r) => rcShort(r[key])))]
+      .filter((nm) => rcHas(nm, q)).sort((x, y) => x.localeCompare(y, 'pt-BR'));
+    ul.replaceChildren();
+    if (!names.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = d.status === 'ok' ? 'Nenhuma escola com esse nome.' : 'Carregando…'; ul.append(li); return; }
+    for (const nm of names) {
+      const li = document.createElement('li'); li.setAttribute('role', 'option');
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = nm; b.tabIndex = -1;
+      b.addEventListener('mousedown', (e) => e.preventDefault());
+      b.addEventListener('click', () => window.rcPick(key, nm));
+      li.append(b); ul.append(li);
+    }
+  });
+
+  dash.draw('t-pares', (el) => {
+    el.replaceChildren();
+    const d = dash.data('pares');
+    if (d.status === 'error') return msg(el, 5, 'Não foi possível carregar estes dados.');
+    if (d.status !== 'ok') return;
+    const p = P();
+    const rows = rcPares(d.data, p).sort((a, b) => rcShort(a.origem).localeCompare(rcShort(b.origem), 'pt-BR') || (+b.total) - (+a.total));
+    if (!rows.length) return msg(el, 5, 'Nenhuma escola com esses filtros.');
+    const max = d3.max(rows, (r) => rcVal(r, p.etapa)) || 1;
+    let prev = null;
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.origem) + ',' + encodeURIComponent(r.destino);
+      const a = document.createElement('td'); a.textContent = r.origem === prev ? '' : rcShort(r.origem); a.title = r.origem;
+      const b = document.createElement('td'); b.textContent = rcShort(r.destino); b.title = r.destino;
+      const c = document.createElement('td'); c.textContent = ETAPA(r);
+      const v = document.createElement('td'); v.className = 'n'; v.append(rcCell(rcVal(r, p.etapa), max, dash.colors[0]));
+      const g = document.createElement('td'); g.className = 'n'; const gv = +r.gre || 0; g.textContent = gv ? rcF(gv) : '';
+      tr.append(a, b, c, v, g); el.append(tr); prev = r.origem;
+    }
+  });
+
+  dash.draw('opts', (el) => {
+    el.replaceChildren();
+    const d = dash.data('resumo');
+    if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+    const r = d.data[0], tot = r.alunos || 1;
+    const items = [['op1', '1ª opção', dash.colors[0]], ['op2', '2ª opção', dash.colors[1] || dash.colors[0]], ['op3', '3ª opção', dash.colors[2] || dash.colors[0]], ['op4', '4ª opção', dash.colors[3] || dash.colors[0]], ['fora', 'Fora das opções', 'var(--cds-chart-status-critical)'], ['sem', 'Sem opções registradas', 'var(--cds-chart-muted)']];
+    const max = d3.max(items, (x) => +r[x[0]] || 0) || 1;
+    for (const [k, label, color] of items) {
+      const v = +r[k] || 0;
+      const row = document.createElement('div'); row.className = 'rc-opt';
+      const a = document.createElement('span'); a.textContent = label;
+      const tw = document.createElement('div'); const t = document.createElement('div'); t.className = 't'; t.style.width = (v / max * 100) + '%'; t.style.background = color; tw.append(t);
+      const b = document.createElement('b'); const num = document.createElement('i'); num.style.fontStyle = 'normal'; num.textContent = rcF(v); num.dataset.source = 'resumo'; num.dataset.field = k; num.dataset.row = '0';
+      const pc = document.createElement('span'); pc.textContent = ' (' + rcF1(v / tot * 100) + '%)';
+      b.append(num, pc); row.append(a, tw, b); el.append(row);
+    }
+  });
+
+  dash.draw('t-opts', (el) => {
+    el.replaceChildren();
+    const d = dash.data('pares');
+    if (d.status === 'error') return msg(el, 8, 'Não foi possível carregar estes dados.');
+    if (d.status !== 'ok') return;
+    const p = P();
+    const ks = ['op1', 'op2', 'op3', 'op4', 'fora', 'sem'];
+    const g = d3.rollups(rcPares(d.data, p), (v) => Object.fromEntries([['total', d3.sum(v, (r) => rcVal(r, p.etapa))]].concat(ks.map((k) => [k, d3.sum(v, (r) => +r[k] || 0)]))), (r) => r.destino)
+      .sort((a, b) => b[1].total - a[1].total);
+    if (!g.length) return msg(el, 8, 'Nenhuma escola com esses filtros.');
+    for (const [dest, v] of g) {
+      const tr = document.createElement('tr');
+      const a = document.createElement('td'); a.textContent = rcShort(dest); a.title = dest; tr.append(a);
+      for (const k of ['total'].concat(ks)) { const td = document.createElement('td'); td.className = 'n'; td.textContent = v[k] ? rcF(v[k]) : ''; tr.append(td); }
+      el.append(tr);
+    }
+  });
+
+  dash.draw('t-vagas', (el) => {
+    el.replaceChildren();
+    const d = dash.data('vagas'), dp = dash.data('pares');
+    if (d.status === 'error') return msg(el, 5, 'Não foi possível carregar estes dados.');
+    if (d.status !== 'ok' || dp.status !== 'ok') return;
+    const p = P();
+    const filtrado = p.origem || p.destino || p.etapa !== 'todas';
+    const destinos = new Set(rcPares(dp.data, p).map((r) => r.destino));
+    const rows = d.data.filter((r) => !filtrado || destinos.has(r.escola)).sort((a, b) => (+b.sobra) - (+a.sobra) || rcShort(a.escola).localeCompare(rcShort(b.escola), 'pt-BR'));
+    if (!rows.length) return msg(el, 5, 'Nenhuma escola com esses filtros.');
+    for (const r of rows) {
+      const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.escola);
+      const a = document.createElement('td'); a.textContent = rcShort(r.escola); a.title = r.escola;
+      tr.append(a);
+      for (const k of ['ofertadas', 'ocupadas', 'sobra', 'diferenca']) {
+        const td = document.createElement('td'); td.className = 'n'; const v = +r[k] || 0;
+        td.textContent = (k === 'diferenca' && v > 0 ? '+' : '') + rcF(v);
+        if (k === 'diferenca' && v !== 0) td.classList.add('rc-neg');
+        tr.append(td);
+      }
+      el.append(tr);
+    }
+  });
+
+}
+</script>
+
+<script>
+{
+  for (const s of document.querySelectorAll('#f-etapa')) {
+    s.value = (dash.params().etapa) || 'todas';
+    s.addEventListener('change', () => dash.setParams({etapa: s.value}));
+  }
+  const timers = {};
+  const setOpen = (key, open) => {
+    for (const w of document.querySelectorAll('#w-' + key)) w.classList.toggle('open', open);
+    for (const i of document.querySelectorAll('#f-' + key)) i.setAttribute('aria-expanded', String(open));
+  };
+  window.rcPick = (key, nm) => {
+    for (const i of document.querySelectorAll('#f-' + key)) i.value = nm;
+    clearTimeout(timers[key]); setOpen(key, false);
+    dash.setParams({[key]: nm});
+  };
+  for (const key of ['origem', 'destino']) {
+    for (const i of document.querySelectorAll('#f-' + key)) {
+      i.value = dash.params()[key] || '';
+      const send = () => { clearTimeout(timers[key]); timers[key] = setTimeout(() => dash.setParams({[key]: i.value.trim()}), 400); };
+      i.addEventListener('focus', () => { setOpen(key, true); dash.draw('sug'); });
+      i.addEventListener('click', () => { setOpen(key, true); dash.draw('sug'); });
+      i.addEventListener('input', () => { setOpen(key, true); dash.draw('sug'); send(); });
+      i.addEventListener('blur', () => setTimeout(() => setOpen(key, false), 150));
+      i.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setOpen(key, false);
+        if (e.key === 'Enter') { const first = document.querySelector('#s-' + key + ' button'); if (first) { e.preventDefault(); first.click(); } }
+      });
+    }
+  }
+  for (const b of document.querySelectorAll('#limpar')) {
+    b.addEventListener('click', () => {
+      dash.resetParams();
+      for (const s of document.querySelectorAll('#f-etapa')) s.value = 'todas';
+      for (const i of document.querySelectorAll('#f-origem, #f-destino')) i.value = '';
+      dash.draw('sug');
+    });
+  }
+}
+</script>
+
+</div></body></html>
